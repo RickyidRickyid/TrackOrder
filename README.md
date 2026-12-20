@@ -1,29 +1,48 @@
-# 曲序 TrackOrder
+<div align="center">
+  <img src="web/brand.png" width="88" alt="曲序唱片图标">
+  <h1>曲序 TrackOrder</h1>
+  <p>让本地音乐按网易云歌单的顺序播放。匹配文件，预览新名字，再一键整理。</p>
+  <p>
+    <a href="https://github.com/RickyidRickyid/TrackOrder/releases/download/v1.0.3/TrackOrder-1.0.3-Windows.exe"><img src="docs/windows.svg" width="244" alt="下载独立版 EXE · 39.0 MB"></a>
+    &nbsp;
+    <a href="https://github.com/RickyidRickyid/TrackOrder/releases/download/v1.0.3/TrackOrder-1.0.3-Lite.zip"><img src="docs/lite.svg" width="244" alt="下载轻量版 ZIP · 9.6 MB"></a>
+  </p>
+  <p>Windows 10 / 11　·　<a href="https://github.com/RickyidRickyid/TrackOrder/releases/tag/v1.0.3">v1.0.3</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="https://github.com/RickyidRickyid">Ricky</a></p>
+</div>
 
-[下载 v1.0.3](https://github.com/RickyidRickyid/TrackOrder/releases/tag/v1.0.3) · [更新日志](CHANGELOG.md)
+![曲序 v1.0.3 整理预览：核对原文件名、歌单序号和新文件名](docs/preview.png)
 
-把网易云音乐下载到本地的歌，按歌单原本的顺序重新排列。
+## 选哪个版本？
 
-> **作者**：Ricky（[@RickyidRickyid](https://github.com/RickyidRickyid)）· 版权所有
-> **使用后果自负，请勿用于商业用途。** 完整条款见 [LICENSE](LICENSE)。
+| 下载 | 启动方式 |
+| --- | --- |
+| [**独立版 · EXE**](https://github.com/RickyidRickyid/TrackOrder/releases/download/v1.0.3/TrackOrder-1.0.3-Windows.exe) | **首次使用推荐。** 自带 Python，双击运行。 |
+| [**轻量版 · ZIP**](https://github.com/RickyidRickyid/TrackOrder/releases/download/v1.0.3/TrackOrder-1.0.3-Lite.zip) | 适合已有 Python 3.10+ 的电脑。完整解压后双击「曲序-轻量版.exe」，别单独移动启动器。 |
 
----
+两个版本功能相同。原生窗口使用 WebView2；轻量版还需安装 `pywebview` 才能使用原生窗口，否则会打开浏览器。
 
-## 项目简介
+## 第一次整理
 
-网易云下载有个固定行为：VIP 歌曲单独放进 `VipSongsDownload` 子目录，普通歌曲放在上层；两边文件名都只有 `艺人 - 歌名`，不带序号。播放器按文件名排序时，歌单顺序就丢了，VIP 和普通歌曲还被分成两堆。
+播放器按文件名排序时，歌单的第一首可能排到最后。曲序按歌单给文件名加上序号，例如 **林夏 - 潮汐.mp3** → **01. 林夏 - 潮汐.mp3**。还可以把 `VipSongsDownload` 中的歌曲归并到主目录。
 
-这个工具做的事就三步：
+1. **导入歌单**　粘贴分享链接、歌单 ID，或手动输入曲目表。
+2. **扫描曲库**　选择音乐目录，子目录会一并扫描。
+3. **核对匹配**　优先检查标黄的曲目。按 `Ctrl + F` 搜索，点「改绑」更换文件或忽略曲目。
+4. **生成并执行**　先核对新文件名，再勾选要处理的歌曲。首次使用可选「复制副本」保留原件。
 
-1. 读歌单，拿到真实的曲目顺序
-2. 和本地已下载的文件对上号
-3. 按序号改名，可选把 VIP 目录里的歌搬回主目录
+> [!TIP]
+> 在设置页可查看整理记录并整批撤销。默认重名时自动加后缀；如果主动选择覆盖，撤销无法找回被替换的文件。
 
-所有改动都会写日志，可整批撤销。工具只处理硬盘上已有的文件，**不提供、不下载、不分发任何音乐内容**。
+| 导入歌单 | 关于曲序 |
+| :---: | :---: |
+| [![歌单导入工作台](docs/import.png)](docs/import.png) | [![关于曲序与作者信息](docs/about.png)](docs/about.png) |
 
-本项目为个人工具，与网易云音乐及其关联公司**没有任何关系**，未获其授权或认可，也不包含其任何素材。
+以上为 v1.0.3 Windows 原生窗口截图，整理预览使用示例曲库。点击图片查看原图。
 
----
+曲序仅整理本地已有文件，不提供音乐下载。项目与网易云音乐无隶属关系，未获其授权或认可。仅限个人非商业使用，详见 [使用许可](LICENSE)。
+
+<details>
+<summary><strong>功能清单与性能记录</strong></summary>
 
 ## 功能特性
 
@@ -47,74 +66,13 @@
 - 6 个 `.ncm` 并行解密 1.6 秒
 - 端到端自检：98 个文件随机打乱 + 半数移入 VIP 目录，匹配 95 首、**错配 0**、撤销后全部还原
 
----
 
-## 安装与使用
+</details>
 
-### 环境要求
+<details>
+<summary><strong>源码启动与输入输出说明</strong></summary>
 
-| 方式 | 需要的东西 |
-|---|---|
-| 运行 exe | Windows 10/11，无需安装任何东西 |
-| 源码运行 | Windows 10/11 + Python 3.10 以上 + `pip install pywebview`（不装也能跑，会退回浏览器模式） |
-| 重新打包 | Python + PyInstaller |
-| 界面载体 | Edge 或 Chrome（系统自带 Edge 即可） |
-
-### 三种用法，按场合挑
-
-| 手上是什么 | 怎么开 | 适合谁 |
-|---|---|---|
-| `曲序-独立版.exe` | 双击 | 机器上没 Python，或者要拷给别人 |
-| `曲序-轻量版.zip` | 解压后双击里面的启动器 | 自己机器已装 Python，想省体积 / 常改代码 |
-| 仓库源码 | 双击 `启动.bat` | 开发调试 |
-
-三种方式跑起来功能完全一样，只是「Python 从哪来」不同。
-
-### 独立版 vs 轻量版
-
-| | 独立版 | 轻量版 |
-|---|---|---|
-| **打包方式** | PyInstaller `--onefile --windowed`，把 CPython 解释器、pywebview、pythonnet、WebView2 绑定、`web/` 一起塞进单个 exe；运行时先解包到临时目录 | 只编译 `launcher.py` 一个启动器（约 8 MB）；`app.py`、`core/`、`web/` 以源码形式放在旁边 |
-| **依赖来源** | 全部随包，与系统里装了什么无关；唯一外部依赖是系统的 **WebView2 运行时**（Win11 自带，Win10 装过 Edge 的也有） | 现场探测本机的 `pythonw`/`python`/`py -3`，要求 3.10+，并优先选装了 **pywebview** 的解释器；没有 pywebview 就退回浏览器窗口 |
-| **体积** | 13.3 MB | 8.0 MB（启动器 8.1 MB + 源码 0.3 MB，压缩后） |
-| **冷启动** | 慢 1–2 秒（onefile 每次要把运行时解到 `%TEMP%`） | 快（不解包，但依赖本机 Python 启动速度） |
-| **升级方式** | 换掉整个 exe | 只替换 `core/`、`web/` 里的文件，exe 不动 |
-| **多版本共存** | 两份 exe 各自独立 | 容易（同一目录换源码即可） |
-| **失败表现** | 极少失败；杀软可能误报 PyInstaller 产物 | 找不到 Python 会弹框说明；找不到 pywebview 会退成浏览器窗口并在界面提示一次 |
-
-**怎么选**：给别人 → 独立版；自己长期用、想随时改 → 轻量版。
-
-### 方式一：独立版
-
-```
-双击 曲序-独立版.exe
-```
-
-会开一个**原生窗口**（pywebview + WebView2），有自己的标题栏和任务栏图标，关窗即退出进程。
-如果这台机器缺 WebView2 运行时，会自动退回浏览器窗口模式，功能不受影响。
-
-### 方式二：轻量版
-
-解压 `曲序-轻量版.zip`，双击里面的 `曲序-轻量版.exe`。目录长这样：
-
-```
-曲序-轻量版\
-├── 曲序-轻量版.exe     ← 只负责找 Python，然后跑 app.py
-├── app.py
-├── core/
-├── web/
-└── requirements.txt
-```
-
-它需要本机有 Python 3.10+。想用原生窗口和系统对话框的话，先装依赖：
-
-```
-pip install pywebview
-```
-
-没装 pywebview 也能跑，只是会退成浏览器窗口，选目录得手动粘贴路径。
-
-### 方式三：源码运行
+### 源码运行
 
 ```
 双击 启动.bat
@@ -133,19 +91,6 @@ python app.py --no-window      只起服务，不自动开窗口
 python app.py --browser        强制用浏览器窗口（对比用）
 python app.py --port 5200      指定端口（默认 5117，被占用时自动往后找）
 ```
-
-### 四个步骤
-
-左侧栏就是流程，按顺序走：
-
-| 步骤 | 做什么 | 说明 |
-|---|---|---|
-| 1 导入歌单 | 粘贴链接或歌单 ID | 读取成功后显示带序号的完整曲目表，VIP 曲目有标记 |
-| 2 扫描曲库 | 指向音乐目录 | 一般填 `D:\数据\music`，会递归扫子目录 |
-| 3 核对匹配 | 检查对应关系 | 黄色行是低置信度，可点「改绑」手动指定文件 |
-| 4 生成并执行 | 预览新文件名后落盘 | 先看预览，确认无误再点执行 |
-
-**建议**：第一次使用时只点「生成预览」，检查新文件名没问题再执行。
 
 ### 输入说明
 
@@ -233,6 +178,11 @@ python -m core.ncm "D:\数据\music\VipSongsDownload\xxx.ncm"
 
 ---
 
+</details>
+
+<details>
+<summary><strong>项目目录</strong></summary>
+
 ## 目录结构
 
 ```
@@ -269,6 +219,8 @@ netease-order-fixer/
 运行期只有一个第三方依赖：**pywebview**（提供原生窗口和系统对话框）。它底层调系统的 WebView2，不打包浏览器内核，所以 exe 只有 14 MB，而 Electron 同类产物通常 80 MB 起。
 
 ---
+
+</details>
 
 ## 注意事项
 
@@ -311,6 +263,9 @@ netease-order-fixer/
 `data/settings.json` 里可能保存你粘贴的网易云 Cookie，`data/journals/` 里有本机绝对路径。`data/` 已被 `.gitignore` 排除，**不要手动把这两个目录提交到任何仓库**。
 
 ---
+
+<details>
+<summary><strong>技术细节、自检与打包</strong></summary>
 
 ## 技术细节
 
@@ -399,6 +354,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed ^
 ```
 
 ---
+
+</details>
 
 ## 版权与免责声明
 
