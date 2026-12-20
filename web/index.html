@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1400">
+<title>曲序 TrackOrder</title>
+<link rel="icon" href="/static/app.ico">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+
+<!-- ICONS:BEGIN -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <!-- Lucide v0.488.0 · ISC License · https://lucide.dev -->
+  <symbol id="i-playlist" viewBox="0 0 24 24"><path d="M21 15V6" /> <path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /> <path d="M12 12H3" /> <path d="M16 6H3" /> <path d="M12 18H3" /></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /> <path d="m14 7 3 3" /> <path d="M5 6v4" /> <path d="M19 14v4" /> <path d="M10 2v2" /> <path d="M7 8H3" /> <path d="M21 16h-4" /> <path d="M11 3H9" /></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /> <path d="m9 9 12-2" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" /></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol>
+  <symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /></symbol>
+  <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+</svg>
+<!-- ICONS:END -->
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"><img src="/static/brand.png" alt=""></span>
+    <span class="brand-name">曲序</span>
+    <span class="brand-sub">TrackOrder</span>
+    <span class="ver" id="app-ver">v1.0.3</span>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="work">工作台</button>
+    <button class="tab" data-view="decrypt">批量解密</button>
+    <button class="tab" data-view="settings">设置</button>
+    <button class="tab" data-view="about">关于</button>
+  </nav>
+
+  <div class="window-actions hidden" aria-label="窗口操作">
+    <button data-window="min" aria-label="最小化" title="最小化"><svg viewBox="0 0 16 16"><path d="M2 8.5h12"/></svg></button>
+    <button data-window="toggle" aria-label="最大化" title="最大化"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h11v11h-11z"/></svg></button>
+    <button data-window="close" aria-label="关闭" title="关闭"><svg viewBox="0 0 16 16"><path d="m2.5 2.5 11 11m0-11-11 11"/></svg></button>
+  </div>
+</header>
+
+<main class="shell" id="view-work">
+  <aside class="rail">
+    <div class="rail-title">整理流程 <span id="step-count">01 / 04</span></div>
+    <ol class="steps" id="steps">
+      <li class="step" data-step="1">
+        <span class="step-idx"><span class="step-num">1</span><svg class="ico ico-sm step-check" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="step-body"><b>导入歌单</b><i id="s1-sub">粘贴分享链接</i></span>
+        <span class="step-badge" id="s1-badge">—</span>
+      </li>
+      <li class="step" data-step="2">
+        <span class="step-idx"><span class="step-num">2</span><svg class="ico ico-sm step-check" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="step-body"><b>扫描曲库</b><i id="s2-sub">指定音乐目录</i></span>
+        <span class="step-badge" id="s2-badge">—</span>
+      </li>
+      <li class="step" data-step="3">
+        <span class="step-idx"><span class="step-num">3</span><svg class="ico ico-sm step-check" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="step-body"><b>核对匹配</b><i id="s3-sub">确认对应关系</i></span>
+        <span class="step-badge" id="s3-badge">—</span>
+      </li>
+      <li class="step" data-step="4">
+        <span class="step-idx"><span class="step-num">4</span><svg class="ico ico-sm step-check" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="step-body"><b>生成并执行</b><i id="s4-sub">预览后落盘</i></span>
+        <span class="step-badge" id="s4-badge">—</span>
+      </li>
+    </ol>
+    <div class="rail-foot">
+      <button class="btn primary block" id="btn-next">开始整理</button>
+      <button class="btn quiet block" id="btn-undo">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-undo"/></svg> 撤销上次整理
+      </button>
+    </div>
+  </aside>
+
+  <section class="stage">
+
+    <!-- ── 步骤 1 ───────────────────────────────────────────── -->
+    <article class="panel" id="panel-1">
+      <header class="panel-head">
+        <div>
+          <h2>导入歌单</h2>
+          <p>粘贴网易云音乐歌单链接或 ID，按原顺序读取曲目。支持 163cn.tv 短链。</p>
+        </div>
+        <button class="link-btn" id="toggle-manual">粘贴歌曲列表</button>
+      </header>
+
+      <div class="field-row">
+        <div class="input-wrap grow">
+          <svg class="ico ico-md input-icon" aria-hidden="true"><use href="#i-playlist"/></svg>
+          <input id="link" aria-label="网易云歌单链接或 ID" type="text" spellcheck="false"
+                 placeholder="粘贴歌单链接或数字 ID">
+        </div>
+        <label class="switch" id="cookie-switch" title="私密歌单需要浏览器 Cookie">
+          <input type="checkbox" id="use-cookie"><span></span>使用 Cookie
+        </label>
+        <button class="btn primary" id="btn-fetch">读取歌单</button>
+      </div>
+
+      <div id="manual-box" class="manual-box hidden">
+        <div class="manual-head">
+          <b>粘贴模式</b><span>Ctrl + Enter 导入，每行一首，例如：<code>艺人 - 歌名</code> 或 <code>歌名</code></span>
+        </div>
+        <textarea id="manual-text" aria-label="手动曲目表，Ctrl 加回车导入" rows="6" spellcheck="false"
+                  placeholder="周杰伦 - 晴天&#10;陈奕迅 - 十年&#10;..."></textarea>
+        <div class="manual-foot">
+          <button class="btn" id="btn-manual">导入曲目表</button>
+        </div>
+      </div>
+
+      <div id="pl-empty" class="empty">
+        <div class="record" aria-hidden="true">
+          <div class="vinyl"></div>
+          <svg viewBox="0 0 112 112" class="sleeve">
+            <rect width="112" height="112" rx="4" fill="currentColor"/>
+            <g fill="none" stroke="var(--ink)" stroke-width="2"><path d="M0 43 Q22 43 34 23 T68 47 T112 35"/><path d="M0 46 Q22 46 34 27 T68 50 T112 39"/><path d="M0 49 Q22 49 34 31 T68 53 T112 43"/><path d="M0 52 Q22 52 34 35 T68 56 T112 47"/><path d="M0 55 Q22 55 34 39 T68 59 T112 51"/><path d="M0 58 Q22 58 34 43 T68 62 T112 55"/><path d="M0 61 Q22 61 34 47 T68 65 T112 59"/><path d="M0 64 Q22 64 34 51 T68 68 T112 63"/><path d="M0 67 Q22 67 34 55 T68 71 T112 67"/><path d="M0 70 Q22 70 34 59 T68 74 T112 71"/><path d="M0 73 Q22 73 34 63 T68 77 T112 75"/><path d="M0 76 Q22 76 34 67 T68 80 T112 79"/><path d="M0 79 Q22 79 34 71 T68 83 T112 83"/></g><g fill="var(--ink)" font-family="monospace" font-weight="bold">
+            <text x="8" y="15" font-size="9">TRACKORDER</text><text x="88" y="15" font-size="9">01</text>
+            <path d="M8 99h22v4H8zM32 99h4v4h-4zM38 99h2v4h-2z"/>
+            </g></svg>
+        </div>
+        <b>等待导入歌单</b>
+        <span>导入后可在这里核对曲目顺序。没有链接？</span>
+        <button class="link-btn" id="paste-list">手动输入曲目表</button>
+      </div>
+
+      <div id="pl-card" class="hidden">
+        <div class="pl-summary">
+          <div class="pl-cover" id="pl-cover"><img src="/static/brand.png" alt=""></div>
+          <div class="pl-meta">
+            <h3 id="pl-name">—</h3>
+            <div class="pl-line"><span id="pl-creator">—</span><span class="dotsep"></span><span id="pl-count">0 首</span><span class="dotsep"></span><span id="pl-source">API</span></div>
+          </div>
+          <div class="pl-actions">
+            <button class="btn quiet" id="btn-refetch"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg> 重新读取</button>
+          </div>
+        </div>
+        <div class="table-wrap tall" id="pl-table-wrap">
+          <table class="grid">
+            <thead><tr><th class="w-idx">#</th><th>曲目</th><th>艺人</th><th class="w-album">专辑</th><th class="w-flag">标记</th></tr></thead>
+            <tbody id="pl-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── 步骤 2 ───────────────────────────────────────────── -->
+    <article class="panel" id="panel-2">
+      <header class="panel-head">
+        <div>
+          <h2>扫描曲库</h2>
+          <p>指向网易云的音乐目录（通常含 <code>VipSongsDownload</code> 子目录）。会一并读取 ID3 / FLAC 标签与未解密的 .ncm。</p>
+        </div>
+        <button class="btn quiet" id="btn-scan"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg> 重新扫描</button>
+      </header>
+
+      <div class="dir-list" id="dir-list"></div>
+
+      <div class="dir-add">
+        <div class="input-wrap grow" id="dir-input-wrap">
+          <svg class="ico ico-md input-icon" aria-hidden="true"><use href="#i-folder"/></svg>
+          <input id="dir-input" type="text" spellcheck="false"
+                 placeholder="粘贴或输入目录路径，例如 D:\数据\music">
+        </div>
+        <button class="btn" id="btn-browse-dir">浏览…</button>
+        <button class="btn" id="btn-add-dir"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"/></svg> 添加</button>
+      </div>
+      <div class="dir-feedback" id="dir-feedback"></div>
+
+      <div class="field-row">
+        <label class="switch"><input type="checkbox" id="include-ncm" checked><span></span>包含未解密的 .ncm</label>
+        <span class="hint">可以加多个目录；回车直接添加，路径不存在会当场提示</span>
+      </div>
+
+      <div class="tiles" id="scan-tiles">
+        <div class="tile"><i>文件总数</i><b id="t-files">0</b></div>
+        <div class="tile"><i>无损 FLAC</i><b id="t-flac">0</b></div>
+        <div class="tile"><i>加密 NCM</i><b id="t-ncm">0</b></div>
+        <div class="tile"><i>带歌词</i><b id="t-lrc">0</b></div>
+        <div class="tile"><i>重复版本</i><b id="t-dup">0</b></div>
+      </div>
+
+      <div class="note-row">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-info"/></svg>
+        <span>文件夹结构：根目录放普通歌曲，<code>VipSongsDownload</code> 放 VIP 下载。两处文件名都是 <code>艺人 - 歌名</code>，这正是顺序丢失的原因——整理时会把它们按歌单序号统一命名，并可归并到同一目录。</span>
+      </div>
+
+      <div class="plan-head">
+        <div class="plan-title"><b>曲库明细</b><span class="hint" id="file-sum">尚未扫描</span></div>
+        <div class="input-wrap small">
+          <svg class="ico ico-sm input-icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="file-q" type="text" placeholder="按标题 / 艺人 / 路径筛选">
+        </div>
+      </div>
+      <div class="table-wrap tall">
+        <table class="grid">
+          <thead><tr>
+            <th class="w-idx">#</th><th class="w-file">文件名</th><th class="w-file">读取到的标题</th>
+            <th class="w-artist">艺人</th><th class="w-dir">所在目录</th><th class="w-flag">来源</th>
+          </tr></thead>
+          <tbody id="file-tbody"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- ── 步骤 3 ───────────────────────────────────────────── -->
+    <article class="panel" id="panel-3">
+      <header class="panel-head">
+        <div>
+          <h2>核对匹配</h2>
+          <p>按歌名与艺人做模糊匹配。低置信度的行会标黄，可点开手动改绑。</p>
+        </div>
+        <button class="btn quiet" id="btn-rematch"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg> 重新匹配</button>
+      </header>
+
+      <div class="tiles" id="match-tiles">
+        <div class="tile ok"><i>已匹配</i><b id="m-matched">0</b></div>
+        <div class="tile warn"><i>待确认</i><b id="m-weak">0</b></div>
+        <div class="tile bad"><i>歌单缺失</i><b id="m-missing">0</b></div>
+        <div class="tile"><i>本地多余</i><b id="m-extra">0</b></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="segmented" id="match-filter">
+          <button class="on" data-f="all">全部</button>
+          <button data-f="matched">已匹配</button>
+          <button data-f="weak">待确认</button>
+          <button data-f="missing">缺失 / 重复</button>
+          <button data-f="ignored">已忽略</button>
+          <button data-f="extra">多余文件</button>
+        </div>
+        <div class="input-wrap small">
+          <svg class="ico ico-sm input-icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="match-q" type="search" aria-label="搜索匹配结果" placeholder="搜索曲目、艺人或路径   Ctrl F">
+        </div>
+      </div>
+
+      <div class="table-wrap tall">
+        <table class="grid">
+          <thead><tr>
+            <th class="w-idx">#</th><th class="w-title">歌单曲目</th><th class="w-artist">艺人</th>
+            <th>本地文件</th><th class="w-score">置信度</th><th class="w-state">状态</th><th class="w-act"></th>
+          </tr></thead>
+          <tbody id="match-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="match-pager"></div>
+    </article>
+
+    <!-- ── 步骤 4 ───────────────────────────────────────────── -->
+    <article class="panel" id="panel-4">
+      <header class="panel-head">
+        <div>
+          <h2>生成方案并执行</h2>
+          <p>核对新文件名，勾选要整理的曲目。操作记录可在设置中查看。</p>
+        </div>
+        <div class="field-row">
+          <button class="btn quiet" id="toggle-options" aria-controls="options" aria-expanded="true">收起规则</button>
+          <button class="btn primary" id="btn-plan"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-wand"/></svg> 生成预览</button>
+        </div>
+      </header>
+
+      <div class="opt-grid" id="options">
+        <div class="opt-block">
+          <label class="opt-label">命名模板</label>
+          <div class="chips" id="tpl-chips"></div>
+          <div class="input-wrap small">
+            <input id="tpl" type="text" spellcheck="false" value="{idx}. {orig}">
+          </div>
+          <div class="tokens">
+            <code>{idx}</code><code>{orig}</code><code>{title}</code><code>{artists}</code><code>{album}</code>
+            <span class="hint">点击插入</span>
+          </div>
+          <output id="name-preview" aria-live="polite"></output>
+        </div>
+
+        <div class="opt-block">
+          <label class="opt-label">序号位宽</label>
+          <select id="pad" class="select">
+            <option value="0">自动</option><option value="2">2 位（01）</option>
+            <option value="3">3 位（001）</option><option value="4">4 位（0001）</option>
+          </select>
+          <label class="opt-label mt">冲突处理</label>
+          <select id="conflict" class="select">
+            <option value="suffix">重名时加 (2) 后缀</option>
+            <option value="skip">重名时跳过</option>
+            <option value="overwrite">覆盖已有文件</option>
+          </select>
+          <div class="risk hidden" id="overwrite-risk" role="alert">覆盖会替换已有文件，撤销整理也无法恢复被覆盖的内容。</div>
+        </div>
+
+        <div class="opt-block wide">
+          <label class="opt-label">文件去向</label>
+          <div class="radio-cards" id="mode-cards">
+            <label class="rcard"><input type="radio" name="tmode" value="inplace">
+              <b>原地改名</b><span>只加序号，文件留在原目录</span></label>
+            <label class="rcard"><input type="radio" name="tmode" value="gather" checked>
+              <b>归并到主目录</b><span>把 VIP 目录里的歌搬回主目录，修复分类错乱</span></label>
+            <label class="rcard"><input type="radio" name="tmode" value="copy">
+              <b>复制副本</b><span>原文件不动，另存一份排序后的副本</span></label>
+          </div>
+          <div class="field-row mt">
+            <div class="input-wrap grow">
+              <svg class="ico ico-sm input-icon" aria-hidden="true"><use href="#i-folder"/></svg>
+              <input id="target-dir" type="text" placeholder="归并目标目录（留空 = 曲库根目录）">
+            </div>
+            <button class="btn" id="btn-target-dir">选择</button>
+            <label class="switch"><input type="checkbox" id="rename-lrc" checked><span></span>同步重命名 .lrc</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-head">
+        <div class="plan-title">
+          <b>变更预览</b>
+          <span id="plan-sum" class="hint">尚未生成</span>
+        </div>
+        <div class="plan-actions">
+          <button class="btn" id="btn-apply" disabled>执行整理</button>
+        </div>
+      </div>
+
+      <div class="warn-strip hidden" id="plan-warn"></div>
+
+      <div class="table-wrap tall">
+        <table class="grid">
+          <thead><tr>
+            <th class="w-chk"><input type="checkbox" id="plan-all" aria-label="选择全部可执行项" disabled></th>
+            <th class="w-idx">#</th><th class="w-from">现文件名</th>
+            <th class="w-arrow"></th><th>新文件名</th><th class="w-state">动作</th>
+          </tr></thead>
+          <tbody id="plan-tbody"></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</main>
+
+<!-- ── 解密视图 ────────────────────────────────────────────── -->
+<main class="tools hidden" id="view-decrypt">
+  <article class="panel">
+    <header class="panel-head">
+      <div>
+        <h2>批量解密 NCM</h2>
+        <p>本地离线解密，不联网、不上传。内置算法与「网易云解密工具」一致，输出 FLAC / MP3 原格式，并保留 <code>艺人 - 歌名</code> 命名，解完可直接进整理流程。</p>
+      </div>
+    </header>
+
+    <div class="drop" id="drop">
+      <svg class="ico ico-2xl" aria-hidden="true"><use href="#i-lock"/></svg>
+      <b>点击选择 .ncm 文件</b>
+      <span>可选多个文件，也可以选整个 VipSongsDownload 目录</span>
+      <input type="file" id="file-input" accept=".ncm" multiple hidden>
+    </div>
+    <div class="filelist" id="decrypt-list"></div>
+
+    <div class="field-row">
+      <div class="input-wrap grow">
+        <svg class="ico ico-sm input-icon" aria-hidden="true"><use href="#i-folder"/></svg>
+        <input id="decrypt-out" type="text" placeholder="输出目录（留空 = 与源文件同目录）">
+      </div>
+      <button class="btn" id="btn-decrypt-dir">选择</button>
+      <label class="switch"><input type="checkbox" id="delete-src"><span></span>解密后删除源 .ncm</label>
+    </div>
+    <div class="field-row">
+      <label class="mini-label">并发线程</label>
+      <input type="range" id="threads" min="1" max="12" value="4" class="range">
+      <output id="threads-out">4</output>
+      <div class="spacer"></div>
+      <button class="btn primary" id="btn-decrypt">开始解密</button>
+    </div>
+
+    <div class="progress-wrap hidden" id="dec-progress">
+      <div class="progress"><i id="dec-bar"></i></div>
+      <span class="progress-label" id="dec-label">准备中…</span>
+    </div>
+
+    <div class="plan-head" style="margin-top:16px">
+      <div class="plan-title"><b>解密结果</b><span class="hint" id="dec-sum">本次会话还没有解密记录</span></div>
+    </div>
+    <div class="table-wrap">
+      <table class="grid compact">
+        <thead><tr><th>输出文件</th><th class="w-flag">格式</th><th class="w-num">大小</th><th class="w-act"></th></tr></thead>
+        <tbody id="dec-tbody">
+          <tr><td colspan="4" class="sub" style="padding:22px;text-align:center">解密完成的文件会列在这里</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note-row">
+      <svg class="ico ico-sm" aria-hidden="true"><use href="#i-info"/></svg>
+      <span>只支持网易云 <code>.ncm</code>。输出沿用 <code>艺人 - 歌名</code> 命名，解完直接进整理流程即可；若输出目录留空，文件会落在源文件旁边（通常就是 <code>VipSongsDownload</code>）。</span>
+    </div>
+  </article>
+</main>
+
+<!-- ── 设置视图 ────────────────────────────────────────────── -->
+<main class="tools hidden" id="view-settings">
+  <div class="two-col">
+    <article class="panel">
+      <header class="panel-head"><div><h2>网络与账号</h2>
+        <p>公开歌单无需登录；私密歌单才需要 Cookie。</p></div></header>
+      <div class="form-row">
+        <label>网易云 Cookie</label>
+        <input id="set-cookie" type="password" autocomplete="off" spellcheck="false" placeholder="MUSIC_U=xxxxxxxx; 其他字段可省略">
+        <span class="hint">浏览器登录 music.163.com 后，从开发者工具里复制请求头 Cookie 整段粘贴。</span>
+      </div>
+      <div class="form-row">
+        <label>HTTP 代理</label>
+        <input id="set-proxy" type="text" spellcheck="false" placeholder="留空 = 直连（推荐，国内访问更快）">
+        <span class="hint">只支持 http:// 与 https:// 代理。socks5 请用系统代理或留空直连。</span>
+      </div>
+      <div class="form-row">
+        <label>默认曲库目录</label>
+        <div class="field-row">
+          <div class="input-wrap grow">
+            <svg class="ico ico-md input-icon" aria-hidden="true"><use href="#i-folder"/></svg>
+            <input id="set-dirs" type="text" spellcheck="false" placeholder="D:\数据\music">
+          </div>
+          <button class="btn" id="btn-set-dirs-browse">浏览…</button>
+        </div>
+        <span class="hint">多个目录用分号 <code>;</code> 隔开</span>
+      </div>
+      <button class="btn primary" id="btn-save-settings">保存设置</button>
+    </article>
+
+    <article class="panel">
+      <header class="panel-head"><div><h2>整理日志</h2>
+        <p>每次执行都会写一份日志，撤销按日志回滚。</p></div></header>
+      <div class="table-wrap">
+        <table class="grid compact">
+          <thead><tr><th>时间</th><th class="w-num">动作数</th><th class="w-state">状态</th><th class="w-act"></th></tr></thead>
+          <tbody id="journal-tbody"></tbody>
+        </table>
+      </div>
+      <div class="about">
+        <button class="link-btn" id="open-about">关于曲序与作者 ↗</button>
+        <div class="hint">本地运行 · 数据目录 <code id="about-data">—</code></div>
+        <div class="hint">NCM 解密模块：AES-128-ECB + RC4 keystream，密钥来自对本地工具二进制 .rdata 的静态提取。</div>
+        <button class="btn danger" id="btn-quit">退出程序</button>
+      </div>
+    </article>
+  </div>
+</main>
+
+<main class="credits hidden" id="view-about" aria-labelledby="about-heading">
+  <article class="liner">
+    <div class="cover-art" aria-hidden="true">
+      <div class="vinyl"></div>
+      <div class="jacket">
+        <b>TRACK<br>ORDER</b>
+        <svg viewBox="0 0 300 140"><g fill="none" stroke="currentColor" stroke-width="3"><path d="M-5 32 C80 110 126 -67 200 44 S290 36 315 22"/><path d="M-5 36 C80 113 126 -61 200 48 S290 39 315 25"/><path d="M-5 40 C80 116 126 -55 200 52 S290 42 315 28"/><path d="M-5 44 C80 119 126 -49 200 56 S290 45 315 31"/><path d="M-5 48 C80 122 126 -43 200 60 S290 48 315 34"/><path d="M-5 52 C80 125 126 -37 200 64 S290 51 315 37"/><path d="M-5 56 C80 128 126 -31 200 68 S290 54 315 40"/><path d="M-5 60 C80 131 126 -25 200 72 S290 57 315 43"/><path d="M-5 64 C80 134 126 -19 200 76 S290 60 315 46"/><path d="M-5 68 C80 137 126 -13 200 80 S290 63 315 49"/><path d="M-5 72 C80 140 126 -7 200 84 S290 66 315 52"/><path d="M-5 76 C80 143 126 -1 200 88 S290 69 315 55"/><path d="M-5 80 C80 146 126 5 200 92 S290 72 315 58"/><path d="M-5 84 C80 149 126 11 200 96 S290 75 315 61"/></g></svg>
+        <span>RICKY &nbsp; / &nbsp; 2026</span>
+      </div>
+    </div>
+    <div class="credits-text">
+      <header><img src="/static/brand.png" alt="" width="44" height="44">
+        <h1 id="about-heading">曲序 <span>TrackOrder</span></h1><span id="about-ver"></span>
+      </header>
+      <p>按歌单顺序整理本地音乐，支持预览和整批撤销。</p>
+      <dl>
+        <div><dt>作者</dt><dd>Ricky</dd></div>
+        <div><dt>GitHub</dt><dd><a href="https://github.com/RickyidRickyid" target="_blank" rel="noopener noreferrer">@RickyidRickyid ↗</a></dd></div>
+        <div><dt>QQ</dt><dd><span id="author-qq">1576307692</span><button class="link-btn" id="copy-qq" aria-live="polite">复制 QQ 号</button></dd></div>
+      </dl>
+      <small>© 2026 Ricky · 仅限个人非商业使用</small>
+    </div>
+  </article>
+</main>
+
+<footer class="statusbar">
+  <div class="status-left">
+    <span class="sdot" id="job-dot"></span>
+    <span id="job-text">空闲</span>
+  </div>
+  <div class="status-mid">
+    <div class="progress slim hidden" id="job-progress"><i id="job-bar"></i></div>
+  </div>
+  <div class="status-right">
+    <div class="topstat" id="topstat">
+      <span><b id="ts-file">0</b> 文件</span>
+      <span class="sep"></span>
+      <span><b id="ts-track">0</b> 曲目</span>
+    </div>
+    <button class="link-btn" id="btn-log">日志</button>
+  </div>
+</footer>
+
+<div class="log-drawer" id="log-drawer">
+  <div class="log-head"><b>运行日志</b><button class="icon-btn" id="log-close"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="log-body" id="log-body"></div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <div class="modal-head"><b id="modal-title">选择文件</b><button class="icon-btn" id="modal-x"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

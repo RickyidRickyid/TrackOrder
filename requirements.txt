@@ -1,0 +1,5 @@
+# 运行期
+pywebview>=5.0,<7
+
+# 仅打包时需要
+pyinstaller>=6.0
